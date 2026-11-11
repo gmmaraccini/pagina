@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Compras Atacadão</title>
+<style>
+/* Layout: uma coluna, lista de cartões grandes, abas de topo para trocar entre as três listas. */
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #3d3d3d;
+  --accent: #0b5a33;
+  --accent-fg: #ffffff;
+  --card: #f4f6f3;
+  --line: #9aa59e;
+  --warn: #7a3d00;
+  --warn-bg: #fff1d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412;
+    --fg: #f5f5f0;
+    --muted: #d0d6d1;
+    --accent: #7fd9a4;
+    --accent-fg: #0b1a11;
+    --card: #1b221e;
+    --line: #6f7b73;
+    --warn: #ffd58a;
+    --warn-bg: #3a2c12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412;
+  --fg: #f5f5f0;
+  --muted: #d0d6d1;
+  --accent: #7fd9a4;
+  --accent-fg: #0b1a11;
+  --card: #1b221e;
+  --line: #6f7b73;
+  --warn: #ffd58a;
+  --warn-bg: #3a2c12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 21px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 40px;
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 28px; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-size: 23px; margin: 0; line-height: 1.3; text-wrap: balance; }
+p { margin: 0; }
+.intro { color: var(--muted); font-size: 20px; margin-bottom: 20px; }
+
+/* Abas grandes */
+.tabs { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 24px; }
+@media (min-width: 620px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+.tab {
+  min-height: 64px;
+  font: inherit; font-size: 22px; font-weight: 700;
+  color: var(--fg); background: var(--card);
+  border: 3px solid var(--line); border-radius: 14px;
+  padding: 10px 14px; cursor: pointer; text-align: center;
+}
+.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.tab:focus-visible, .btn:focus-visible { outline: 4px solid var(--warn); outline-offset: 3px; }
+
+/* Resumo */
+.summary {
+  display: grid; gap: 12px; margin-bottom: 28px;
+}
+.summary div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: var(--card); border-radius: 14px; padding: 16px 18px;
+  border: 2px solid var(--line);
+}
+.summary span { font-size: 21px; }
+.summary strong { font-size: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Lista */
+.list { display: grid; gap: 14px; }
+.item {
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+  padding: 16px 18px; min-width: 0;
+}
+.item.nf { background: var(--warn-bg); border-color: var(--warn); }
+.brand { color: var(--muted); font-size: 20px; margin-top: 4px; }
+.calc {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin-top: 12px; font-variant-numeric: tabular-nums;
+}
+.calc .qty { font-size: 21px; color: var(--muted); }
+.calc .tot { font-size: 27px; font-weight: 800; white-space: nowrap; }
+.obs { margin-top: 10px; font-size: 19px; color: var(--muted); }
+.item.nf h3 { color: var(--warn); }
+.nf-label { font-size: 22px; font-weight: 800; color: var(--warn); margin-top: 10px; }
+
+/* Total da lista */
+.total {
+  margin-top: 24px; background: var(--accent); color: var(--accent-fg);
+  border-radius: 16px; padding: 20px 18px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.total span { font-size: 24px; font-weight: 700; }
+.total strong { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.note {
+  margin-top: 28px; padding: 16px 18px; border-radius: 14px;
+  border: 2px solid var(--line); color: var(--muted); font-size: 19px;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Compras no Atacadão</h1>
+  <p class="intro">Pesquisa feita hoje, 11/11. Toque numa lista para ver os produtos.</p>
+
+  <div class="summary" aria-label="Totais das três listas">
+    <div><span>Lista 1: Marcas de referência</span><strong id="sum1"></strong></div>
+    <div><span>Lista 2: Mais barato</span><strong id="sum2"></strong></div>
+    <div><span>Lista 3: Custo-benefício</span><strong id="sum3"></strong></div>
+  </div>
+
+  <nav class="tabs" aria-label="Escolher lista">
+    <button class="tab" data-list="1" aria-pressed="true">Lista 1<br>Marcas de referência</button>
+    <button class="tab" data-list="2" aria-pressed="false">Lista 2<br>Mais barato</button>
+    <button class="tab" data-list="3" aria-pressed="false">Lista 3<br>Custo-benefício</button>
+  </nav>
+
+  <section id="list1" class="panel"></section>
+  <section id="list2" class="panel hidden"></section>
+  <section id="list3" class="panel hidden"></section>
+
+  <div class="note">
+    Preço de atacado usado quando a quantidade chega ao mínimo da oferta. Macarrão Ave Maria / Pai Nosso não foi encontrado em nenhuma lista, então não entrou no total.
+  </div>
+</main>
+
+<script>
+/* Cada item: [produto, marca, quantidade, preço unitário em R$, observação] */
+var LISTS = {
+  1: {
+    title: "Lista 1: Marcas de referência",
+    desc: "Marcas que você já pediu, ou a mais próxima disponível.",
+    items: [
+      ["Arroz tipo 1 1kg", "Camil", 2, 4.85, "Tio João e Prato Fino 1kg não estão disponíveis"],
+      ["Feijão preto 1kg", "Camil", 2, 7.39, ""],
+      ["Óleo de soja 900ml", "Soya", 3, 7.29, "3 frascos (2,7 L)"],
+      ["Azeite extra virgem 500ml", "Gallo", 2, 29.90, ""],
+      ["Açúcar refinado 1kg", "União", 10, 3.65, "Preço de atacado (10 ou mais)"],
+      ["Café tradicional 500g", "Pilão", 4, 27.90, ""],
+      ["Filtro de papel nº 103", "Melitta", 4, 3.49, ""],
+      ["Papel toalha", "Snob", 2, 14.90, "Só existe a versão de 3 rolos (360 folhas)"],
+      ["Filme PVC 28cm x 30m", "Wyda", 4, 7.90, ""],
+      ["Papel alumínio 30cm x 4m", "Wyda", 4, 3.48, ""],
+      ["Papel higiênico folha dupla 12 rolos", "Neve", 4, 28.89, "Não há Neve de 24 ou 48 rolos: 4 pacotes de 12 = 48 rolos"],
+      ["Margarina com sal 500g", "Qualy", 2, 8.98, ""],
+      ["Água sanitária 1L", "Super Cândida", 5, 3.39, "Só existe 1L: 5 unidades = 5 L"],
+      ["Amaciante 5L", "Ypê Ultra Intenso", 1, 20.90, "Downy só existe concentrado (até 1,5 L)"],
+      ["Sabão em pó 800g", "Brilhante", 4, 9.69, "Preço de atacado (4 ou mais)"],
+      ["Detergente 500ml", "Limpol", 12, 2.55, "1 dúzia"],
+      ["Lã de aço 45g (8 un)", "Bombril", 3, 2.55, "3 pacotes"],
+      ["Limpador perfumado 500ml", "Casa & Perfume", 2, 5.45, "Desinfetante Casa"],
+      ["Farinha de trigo 1kg", "Dona Benta", 1, 5.49, ""],
+      ["Goma de tapioca 500g", "Da Terrinha", 1, 3.99, "Entendi \"Terra\" como Da Terrinha"],
+      ["Coco ralado 50g", "Sococo", 2, 4.49, ""],
+      ["Queijo ralado 50g", "Faixa Azul", 12, 7.49, "Preço de atacado (5 ou mais)"],
+      ["Macarrão Ave Maria / Pai Nosso", null, 1, null, ""],
+      ["Leite condensado 395g", "Moça", 4, 7.39, "Preço de atacado (3 ou mais)"],
+      ["Creme de leite 300g", "Nestlé", 4, 6.90, "Não há a caixinha de 200g da Nestlé"],
+      ["Chocolate em pó 200g", "Nestlé", 1, 29.80, "Chocolate do Padre não encontrado"],
+      ["Nescau 350g", "Nescau", 1, 8.58, "Embalagem Leve 350, Pague 320"],
+      ["Achocolatado 370g", "Toddy", 1, 11.49, ""],
+      ["Ovos brancos grandes 20 unidades", "Granja / Bulnez", 1, 10.80, "Todas as marcas de 20 un custam o mesmo"]
+    ]
+  },
+  2: {
+    title: "Lista 2: Mais barato",
+    desc: "Os menores preços encontrados. Alguns têm rendimento menor.",
+    items: [
+      ["Arroz tipo 1 1kg", "Meu Biju", 2, 4.29, ""],
+      ["Feijão preto 1kg", "Kicaldo", 2, 7.29, ""],
+      ["Óleo de soja 900ml", "Liza", 3, 6.89, ""],
+      ["Azeite extra virgem 500ml", "Olave", 2, 22.90, ""],
+      ["Açúcar refinado 1kg", "Da Barra", 10, 3.09, ""],
+      ["Café tradicional 500g", "Bulnez", 4, 17.90, "Marca própria do Atacadão"],
+      ["Filtro de papel nº 103", "Brigitta", 4, 2.99, ""],
+      ["Papel toalha", "Sorella", 2, 5.50, "2 rolos, 60 folhas: rende bem menos que o Snob"],
+      ["Filme PVC 28cm x 15m", "Bulnez", 4, 4.48, "Metade do comprimento (15 m)"],
+      ["Papel alumínio 30cm x 4m", "Wyda", 4, 3.48, ""],
+      ["Papel higiênico folha dupla 24 rolos", "Familiar", 2, 29.79, "Leve 24, pague 22"],
+      ["Margarina com sal 500g", "Dualís", 2, 2.99, ""],
+      ["Água sanitária 5L", "Olimpo", 1, 9.79, ""],
+      ["Amaciante 5L", "Suprema", 1, 13.90, ""],
+      ["Sabão em pó 800g", "Bulnez", 4, 4.69, "Preço de atacado (4 ou mais)"],
+      ["Detergente 500ml", "Bulnez", 12, 1.99, "1 dúzia"],
+      ["Lã de aço 40g", "Q'Lustro", 3, 1.45, ""],
+      ["Desinfetante 500ml", "Bak Ypê", 2, 2.99, ""],
+      ["Farinha de trigo 1kg", "Três Coroas", 1, 2.69, ""],
+      ["Goma de tapioca 500g", "Bulnez", 1, 3.49, ""],
+      ["Coco ralado 50g", "Menina", 2, 1.79, ""],
+      ["Queijo ralado 40g", "Gran Romano", 12, 2.79, "Pacote de 40g. O de 50g mais barato é o Vigor (R$ 6,49)"],
+      ["Macarrão Ave Maria / Pai Nosso", null, 1, null, ""],
+      ["Leite condensado 395g", "Marajoara", 4, 5.29, "Preço de atacado (3 ou mais)"],
+      ["Creme de leite 200g", "Italac Zero Lactose", 4, 3.59, ""],
+      ["Chocolate em pó 50% cacau 200g", "Qualimax", 1, 12.90, "Chocolate do Padre não encontrado"],
+      ["Nescau", "Apti 300g", 1, 3.88, "Nescau mais barato é de 200g (R$ 6,59). Usei Apti"],
+      ["Achocolatado", "Apti 300g", 1, 3.88, ""],
+      ["Ovos brancos grandes 20 unidades", "Bulnez", 1, 10.80, ""]
+    ]
+  },
+  3: {
+    title: "Lista 3: Custo-benefício",
+    desc: "Preço do meio entre as marcas encontradas. Quando havia só 2, a mais cara.",
+    items: [
+      ["Arroz tipo 1 1kg", "Kicaldo", 2, 4.49, "Entre 4 marcas, o valor do meio"],
+      ["Feijão preto 1kg", "Camil", 2, 7.39, "Entre 2 marcas, a mais cara"],
+      ["Óleo de soja 900ml", "Vitaliv", 3, 7.25, "Entre 3 marcas, o valor do meio"],
+      ["Azeite extra virgem 500ml", "Borges", 2, 27.90, "Valor do meio entre as marcas de 500ml"],
+      ["Açúcar refinado 1kg", "Caravelas", 10, 3.29, "Preço de atacado (10 ou mais)"],
+      ["Café tradicional 500g", "Fort", 4, 23.90, ""],
+      ["Filtro de papel nº 103", "3 Corações", 4, 3.49, ""],
+      ["Papel toalha", "Snob", 2, 14.90, "Entre 3 marcas, o valor do meio. 3 rolos (360 folhas)"],
+      ["Filme PVC 28cm x 30m", "Lusafilm", 4, 5.69, "Preço de atacado (3 ou mais)"],
+      ["Papel alumínio 30cm x 4m", "Pratsy", 4, 3.59, "Entre 2 marcas, a mais cara"],
+      ["Papel higiênico folha dupla 24 rolos", "Fofinho", 2, 38.79, "Leve 24, pague 22"],
+      ["Margarina com sal 500g", "Doriana", 2, 6.89, "Entre 7 marcas, o valor do meio"],
+      ["Água sanitária 5L", "Suprema", 1, 10.49, ""],
+      ["Amaciante 5L", "Baby Soft", 1, 19.90, ""],
+      ["Sabão em pó 800g", "Minuano", 4, 7.99, "Preço de atacado (4 ou mais)"],
+      ["Detergente 500ml", "Limpol", 12, 2.55, "1 dúzia"],
+      ["Lã de aço 8 unidades", "Assolan", 3, 1.70, ""],
+      ["Limpador perfumado 500ml", "Casa & Perfume", 2, 5.45, "Entre 3 marcas, o valor do meio"],
+      ["Farinha de trigo 1kg", "Farina", 1, 3.19, ""],
+      ["Goma de tapioca 500g", "Da Terrinha", 1, 3.99, "Entre 2 marcas, a mais cara"],
+      ["Coco ralado 50g", "Ducoco", 2, 2.45, ""],
+      ["Queijo ralado 50g", "Relíquia da Canastra", 12, 6.59, "Preço de atacado (5 ou mais)"],
+      ["Macarrão Ave Maria / Pai Nosso", null, 1, null, ""],
+      ["Leite condensado 395g", "Piracanjuba", 4, 6.39, "Preço de atacado (3 ou mais)"],
+      ["Creme de leite 300g", "Nestlé", 4, 6.90, "Entre 2 marcas, a mais cara"],
+      ["Chocolate em pó 70% cacau 200g", "Dona Jura", 1, 15.90, ""],
+      ["Nescau", "Italac 400g", 1, 6.49, "Nescau mais barato é de 200g (R$ 6,59). Usei Italac"],
+      ["Achocolatado", "Italac 400g", 1, 6.49, ""],
+      ["Ovos brancos grandes 20 unidades", "Granja Lobo", 1, 10.80, ""]
+    ]
+  }
+};
+
+function brl(v) {
+  return "R$ " + v.toFixed(2).replace(".", ",");
+}
+
+function totalOf(items) {
+  var cents = 0;
+  items.forEach(function (it) {
+    if (it[3] !== null) cents += Math.round(it[2] * it[3] * 100);
+  });
+  return cents / 100;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function render(n) {
+  var L = LISTS[n];
+  var html = '<h2>' + esc(L.title) + '</h2><p class="intro">' + esc(L.desc) + '</p><div class="list">';
+  L.items.forEach(function (it) {
+    var name = it[0], brand = it[1], qty = it[2], unit = it[3], obs = it[4];
+    if (unit === null) {
+      html += '<article class="item nf"><h3>' + esc(name) + '</h3>' +
+              '<p class="nf-label">Não encontrado</p>' +
+              '<p class="obs">Busquei também por nomes parecidos e não achei.</p></article>';
+    } else {
+      var tot = Math.round(qty * unit * 100) / 100;
+      html += '<article class="item"><h3>' + esc(name) + '</h3>' +
+              '<p class="brand">Marca: ' + esc(brand) + '</p>' +
+              '<div class="calc"><span class="qty">' + qty + ' × ' + brl(unit) + '</span>' +
+              '<strong class="tot">' + brl(tot) + '</strong></div>' +
+              (obs ? '<p class="obs">' + esc(obs) + '</p>' : '') +
+              '</article>';
+    }
+  });
+  html += '</div><div class="total"><span>Total da lista</span><strong>' + brl(totalOf(L.items)) + '</strong></div>';
+  document.getElementById("list" + n).innerHTML = html;
+}
+
+function show(n) {
+  [1, 2, 3].forEach(function (k) {
+    document.getElementById("list" + k).classList.toggle("hidden", k !== n);
+  });
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.list) === n));
+  });
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+[1, 2, 3].forEach(function (k) {
+  render(k);
+  document.getElementById("sum" + k).textContent = brl(totalOf(LISTS[k].items));
+});
+
+document.querySelectorAll(".tab").forEach(function (b) {
+  b.addEventListener("click", function () { show(Number(b.dataset.list)); });
+});
+</script>
+</body>
+</html>
