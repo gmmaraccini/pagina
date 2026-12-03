@@ -1,0 +1,207 @@
+<title>Fatura Itaú Gold Dezembro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: celular primeiro. Resumo em cima, categorias como listas que abrem, cada compra numa linha */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --fg:#17211f; --muted:#5b6a66; --line:#dbe3e0;
+  --accent:#0d6b58; --accent-soft:#e1f0eb; --neg:#b4372b; --pos:#1f7a43; --warn:#9a6400; --warn-soft:#fbf0d9;
+  --bar-bg:#e6ecea;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Public Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --surface:#161e1c; --fg:#e4ece9; --muted:#93a39e; --line:#2a3633;
+  --accent:#4cc3a5; --accent-soft:#16312b; --neg:#f08a7e; --pos:#6fd39a; --warn:#f0bf5c; --warn-soft:#33290f; --bar-bg:#24302d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --surface:#161e1c; --fg:#e4ece9; --muted:#93a39e; --line:#2a3633;
+  --accent:#4cc3a5; --accent-soft:#16312b; --neg:#f08a7e; --pos:#6fd39a; --warn:#f0bf5c; --warn-soft:#33290f; --bar-bg:#24302d; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:600px;margin:0 auto;padding-block:20px 48px;display:grid;gap:20px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15}
+h2{font-size:18px}
+.eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:grid;gap:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kpi{background:var(--surface);padding:12px;display:grid;gap:2px;min-width:0}
+.kpi.wide{grid-column:1/-1}
+.kpi .v{font-size:19px;font-weight:500;overflow-wrap:anywhere}
+.kpi .s{font-size:12px;color:var(--muted)}
+.neg{color:var(--neg)}
+.controls{display:grid;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--fg);font:inherit;font-size:13.5px;padding:10px 4px;cursor:pointer;min-width:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+input[type=search]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);width:100%;min-width:0}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:grid;gap:10px}
+.sec-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details{border-top:1px solid var(--line)}
+details:first-child{border-top:0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:13px 14px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--accent-soft)}
+.chev{color:var(--muted);font-size:11px;transition:transform .15s}
+details[open] .chev{transform:rotate(90deg)}
+.cname{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cname small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.ctot{text-align:right;font-size:14.5px;white-space:nowrap}
+.ctot small{display:block;color:var(--muted);font-size:11.5px}
+.cbar{grid-column:2/4;height:5px;background:var(--bar-bg);border-radius:3px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.items{padding:0 14px 8px 14px;display:grid}
+.it{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px dashed var(--line);align-items:start}
+.it .d{font-size:12px;color:var(--muted);padding-top:2px}
+.it b{font-weight:500;display:block;overflow-wrap:anywhere}
+.it code{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.it .val{text-align:right;font-size:14px;white-space:nowrap}
+.meta{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.chip{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.w{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.m{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.it select{font:inherit;font-size:14px;padding:7px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%;margin-top:2px}
+.empty{padding:16px;color:var(--muted)}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:13.5px;text-decoration:underline;text-underline-offset:2px}
+.foot{font-size:13px;color:var(--muted);display:grid;gap:6px}
+.foot ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.pos{color:var(--pos)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Itaú Gold Visa final 2288 · dezembro/2026 · fatura parcial</div>
+    <h1>O que foi comprado no cartão</h1>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Cartão">
+      <button data-acc="all" aria-pressed="true">Todos</button>
+      <button data-acc="Cartão físico" aria-pressed="false">Físico</button>
+      <button data-acc="Cartão virtual" aria-pressed="false">Virtual</button>
+    </div>
+    <input type="search" id="q" placeholder="Buscar compra (ex.: vila, google, atacadão)" aria-label="Buscar compra">
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>Compras por categoria</h2><p>Toque na categoria para ver cada compra. Dá para mudar a categoria de qualquer item. <button class="linkbtn" id="reset">Desfazer minhas mudanças</button></p></div>
+    <div class="list" id="cats"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Pagamentos feitos nesta fatura</h2><p>Não entram na soma das compras.</p></div>
+    <div class="list" id="pays"></div>
+  </section>
+
+  <div class="foot">
+    <b>Observações</b>
+    <ul>
+      <li>A fatura mostra R$ 1.807,81 para pagar até 07/12. Os pagamentos desta fatura somam R$ 1.958,31. O de R$ 1.532,13 (03/11) quitou a fatura de novembro e aparece à parte.</li>
+      <li>O arquivo também traz a frase "Você pagou R$ 807,81 de…", e esse valor não bate com os pagamentos listados. Confira no app do Itaú antes de pagar.</li>
+      <li>A compra de R$ 344,17 no Atacadão é a parcela 1 de 2. A segunda parcela deve cair na próxima fatura, então o total dessa compra é o dobro.</li>
+      <li>“Cartão virtual” é o final 5202, usado nas assinaturas e no Mercado Livre. “Cartão físico” é o final 2288.</li>
+      <li>June's Journey é um jogo de celular. As compras são itens dentro do jogo, feitos pela Google Play.</li>
+      <li>Itens com a etiqueta “a confirmar” têm descrição genérica. Ajuste a categoria se souber o que é.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const DATA = [{"id": 0, "date": "2026-10-28", "desc": "Google Onesao Paulobr", "v": -9.99, "acc": "Cartão físico", "cat": "Assinaturas", "note": "Google One (armazenamento)", "flag": null, "parc": ""}, {"id": 1, "date": "2026-10-29", "desc": "Ifd*brosascobr", "v": -47.38, "acc": "Cartão virtual", "cat": "Alimentação fora", "note": "iFood (delivery)", "flag": null, "parc": ""}, {"id": 2, "date": "2026-10-29", "desc": "Google June S Journeysao Paulobr", "v": -118.59, "acc": "Cartão físico", "cat": "Jogos no celular", "note": "June's Journey, jogo de objetos escondidos (compra no app via Google Play)", "flag": null, "parc": ""}, {"id": 3, "date": "2026-10-29", "desc": "Vila Das Frutas Moemasao Paulobr", "v": -325.77, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Vila das Frutas Moema (hortifrúti)", "flag": null, "parc": ""}, {"id": 4, "date": "2026-10-29", "desc": "Embalagens Ibirapuerasao Paulobr", "v": -17.6, "acc": "Cartão físico", "cat": "Compras diversas", "note": "Embalagens Ibirapuera (loja de embalagens)", "flag": null, "parc": ""}, {"id": 5, "date": "2026-10-30", "desc": "Google June S Journeysao Paulobr", "v": -41.49, "acc": "Cartão físico", "cat": "Jogos no celular", "note": "June's Journey, jogo de objetos escondidos (compra no app via Google Play)", "flag": null, "parc": ""}, {"id": 6, "date": "2026-10-30", "desc": "Google June S Journeysao Paulobr", "v": -177.89, "acc": "Cartão físico", "cat": "Jogos no celular", "note": "June's Journey, jogo de objetos escondidos (compra no app via Google Play)", "flag": null, "parc": ""}, {"id": 7, "date": "2026-10-30", "desc": "Itaú Avisa", "v": -8.99, "acc": "Cartão físico", "cat": "Tarifas e seguros", "note": "Itaú Avisa (alertas por SMS)", "flag": null, "parc": ""}, {"id": 8, "date": "2026-10-31", "desc": "Google Youtubesao Paulobr", "v": -10.0, "acc": "Cartão físico", "cat": "Assinaturas", "note": "YouTube (Premium ou assinatura de canal)", "flag": "confirmar", "parc": ""}, {"id": 9, "date": "2026-11-01", "desc": "Google June S Journeysao Paulobr", "v": -59.29, "acc": "Cartão físico", "cat": "Jogos no celular", "note": "June's Journey, jogo de objetos escondidos (compra no app via Google Play)", "flag": null, "parc": ""}, {"id": 10, "date": "2026-11-01", "desc": "Google June S Journeysao Paulobr", "v": -118.59, "acc": "Cartão físico", "cat": "Jogos no celular", "note": "June's Journey, jogo de objetos escondidos (compra no app via Google Play)", "flag": null, "parc": ""}, {"id": 11, "date": "2026-11-03", "desc": "Pagamento Com Saldo", "v": 1532.13, "acc": "Cartão físico", "cat": "Pagamento da fatura de novembro", "note": "Pago em 03/11: quitou a fatura de novembro, já fechada", "flag": null, "parc": ""}, {"id": 12, "date": "2026-11-03", "desc": "Drogasil1688sao Paulobr", "v": -16.77, "acc": "Cartão físico", "cat": "Farmácia", "note": "Drogasil", "flag": null, "parc": ""}, {"id": 13, "date": "2026-11-03", "desc": "Mercadolivre*mercadolivreosascobr", "v": -19.5, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 14, "date": "2026-11-05", "desc": "Pagamento Com Saldo", "v": 500.0, "acc": "Cartão físico", "cat": "Pagamentos desta fatura", "note": "Pagamento feito com saldo da conta", "flag": null, "parc": ""}, {"id": 15, "date": "2026-11-05", "desc": "Amazonprimebrsao Paulobr", "v": -19.9, "acc": "Cartão virtual", "cat": "Assinaturas", "note": "Amazon Prime", "flag": null, "parc": ""}, {"id": 16, "date": "2026-11-05", "desc": "Paramount+sao Paulobr", "v": -34.9, "acc": "Cartão virtual", "cat": "Assinaturas", "note": "Paramount+", "flag": null, "parc": ""}, {"id": 17, "date": "2026-11-06", "desc": "Mp*melimaisosascobr", "v": -59.9, "acc": "Cartão virtual", "cat": "Assinaturas", "note": "Meli+, assinatura do Mercado Livre", "flag": null, "parc": ""}, {"id": 18, "date": "2026-11-06", "desc": "Cancelamento De Compra - Mercadolivre*mrdabosascobr", "v": 37.82, "acc": "Cartão virtual", "cat": "Compras online", "note": "Cancelamento de compra no Mercado Livre (crédito)", "flag": null, "parc": ""}, {"id": 19, "date": "2026-11-06", "desc": "Mercadolivre*mrdabosascobr", "v": -37.82, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 20, "date": "2026-11-06", "desc": "Mercadolivre*mrdabosascobr", "v": -21.89, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 21, "date": "2026-11-06", "desc": "Vila Das Frutas Moemasao Paulobr", "v": -575.82, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Vila das Frutas Moema (hortifrúti)", "flag": null, "parc": ""}, {"id": 22, "date": "2026-11-06", "desc": "Seara Alimentossao Paulobr", "v": -68.7, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Seara Alimentos (carnes e congelados)", "flag": null, "parc": ""}, {"id": 23, "date": "2026-11-06", "desc": "Dl*google Googlesao Paulobr", "v": -24.99, "acc": "Cartão virtual", "cat": "Assinaturas", "note": "Cobrança do Google, provável assinatura (a confirmar)", "flag": "confirmar", "parc": ""}, {"id": 24, "date": "2026-11-09", "desc": "Mercadolivre*mercadolivreosascobr", "v": -26.43, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 25, "date": "2026-11-09", "desc": "Mercadolivre*mrdabosascobr", "v": -21.89, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 26, "date": "2026-11-10", "desc": "Mp*ericarenatadeolivecarapicuibabr", "v": -59.0, "acc": "Cartão virtual", "cat": "Compras Mercado Pago", "note": "Mercado Pago, cobrança de pessoa física (a confirmar)", "flag": "confirmar", "parc": ""}, {"id": 27, "date": "2026-11-11", "desc": "Pagamento Com Saldo", "v": 326.27, "acc": "Cartão físico", "cat": "Pagamentos desta fatura", "note": "Pagamento feito com saldo da conta", "flag": null, "parc": ""}, {"id": 28, "date": "2026-11-13", "desc": "Vila Das Frutas Moemasao Paulobr", "v": -369.51, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Vila das Frutas Moema (hortifrúti)", "flag": null, "parc": ""}, {"id": 29, "date": "2026-11-14", "desc": "Anthropic* Claude Subanthropic.comus", "v": -116.59, "acc": "Cartão virtual", "cat": "Assinaturas", "note": "Claude (Anthropic), assinatura mensal em dólar", "flag": null, "parc": ""}, {"id": 30, "date": "2026-11-14", "desc": "Iof Internacional - Anthropic* Claude Subanthropic.comus", "v": -4.08, "acc": "Cartão virtual", "cat": "Tarifas e seguros", "note": "IOF internacional da assinatura do Claude", "flag": null, "parc": ""}, {"id": 31, "date": "2026-11-18", "desc": "Cartao Protegido", "v": -9.5, "acc": "Cartão físico", "cat": "Tarifas e seguros", "note": "Seguro Cartão Protegido", "flag": null, "parc": ""}, {"id": 32, "date": "2026-11-19", "desc": "Pagamento Com Saldo", "v": 558.68, "acc": "Cartão físico", "cat": "Pagamentos desta fatura", "note": "Pagamento feito com saldo da conta", "flag": null, "parc": ""}, {"id": 33, "date": "2026-11-20", "desc": "Crd*wagner Augusto Dasao Paulobr", "v": -60.48, "acc": "Cartão físico", "cat": "Outros", "note": "Cobrança \"Crd*Wagner Augusto\" (não identificado)", "flag": "confirmar", "parc": ""}, {"id": 34, "date": "2026-11-20", "desc": "Vila Das Frutas Moemasao Paulobr", "v": -312.88, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Vila das Frutas Moema (hortifrúti)", "flag": null, "parc": ""}, {"id": 35, "date": "2026-11-24", "desc": "Carrefour Rouxinolsao Paulobr", "v": -37.17, "acc": "Cartão físico", "cat": "Mercado", "note": "Carrefour Rouxinol (Moema)", "flag": null, "parc": ""}, {"id": 36, "date": "2026-11-25", "desc": "Pagamento Com Saldo", "v": 573.36, "acc": "Cartão físico", "cat": "Pagamentos desta fatura", "note": "Pagamento feito com saldo da conta", "flag": null, "parc": ""}, {"id": 37, "date": "2026-11-25", "desc": "Amaro S Bichos Pet Shopsao Paulobr", "v": -111.34, "acc": "Cartão físico", "cat": "Pet", "note": "Amaro's Bichos, pet shop", "flag": null, "parc": ""}, {"id": 38, "date": "2026-11-25", "desc": "Mercadolivre*mercadolivreosascobr", "v": -134.93, "acc": "Cartão virtual", "cat": "Compras online", "note": "Compra no Mercado Livre", "flag": null, "parc": ""}, {"id": 39, "date": "2026-11-26", "desc": "Atacadao 698 Assao Paulobr", "v": -344.17, "acc": "Cartão físico", "cat": "Mercado", "note": "Atacadão (compra parcelada: parcela 1 de 2, a outra cai na próxima fatura)", "flag": null, "parc": "Parcela 1 de 2"}, {"id": 40, "date": "2026-11-26", "desc": "Vila Das Frutas Moemasao Paulobr", "v": -380.2, "acc": "Cartão físico", "cat": "Hortifrúti e mercado", "note": "Vila das Frutas Moema (hortifrúti)", "flag": null, "parc": ""}];
+const SPECIAL = ['Pagamentos desta fatura','Pagamento da fatura de novembro'];
+const ALLCATS = [...new Set(DATA.map(d=>d.cat))].filter(c=>!SPECIAL.includes(c)).sort((a,b)=>a.localeCompare(b,'pt-BR')).concat(SPECIAL);
+const KEY = 'fatura-dez26-cat';
+const brl = v => Math.abs(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ddmm = s => s.slice(8,10)+'/'+s.slice(5,7);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let overrides = {};
+try{ overrides = JSON.parse(localStorage.getItem(KEY)||'{}')||{} }catch(e){ overrides = {} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(overrides)) }catch(e){} }
+const state = {acc:'all', q:'', open:new Set()};
+const catOf = d => overrides[d.id] || d.cat;
+
+function filtered(){
+  const q = norm(state.q.trim());
+  return DATA.filter(d => (state.acc==='all'||d.acc===state.acc)
+    && (!q || norm(d.desc+' '+d.note+' '+catOf(d)).includes(q)));
+}
+
+function render(){
+  const rows = filtered();
+  const buys = rows.filter(d=>!SPECIAL.includes(catOf(d)));
+  const pays = rows.filter(d=>catOf(d)==='Pagamentos desta fatura');
+  const novem = rows.filter(d=>catOf(d)==='Pagamento da fatura de novembro');
+  const total = -buys.reduce((s,d)=>s+d.v,0);
+  const paid = -pays.reduce((s,d)=>s+d.v,0);
+  const groups = {};
+  buys.forEach(d=>{(groups[catOf(d)] ||= []).push(d)});
+  const list = Object.entries(groups).map(([c,items])=>({c,items,t:-items.reduce((s,d)=>s+d.v,0)})).sort((a,b)=>b.t-a.t);
+  const max = Math.max(...list.map(x=>x.t),1);
+  const biggest = list[0];
+
+  document.getElementById('kpis').innerHTML = [
+    ['wide','Total de compras', brl(total), 'neg', buys.length+' lançamentos desde 28/10 (cancelamentos já descontados)'],
+    ['','Já pago nesta fatura', brl(paid), 'pos', pays.length+' pagamentos'],
+    ['','Maior categoria', biggest?esc(biggest.c):'—', '', biggest?brl(biggest.t)+' · '+(biggest.t/total*100).toFixed(0).replace('.',',')+'%':''],
+  ].map(([w,l,v,c,s])=>`<div class="kpi ${w}"><span class="eyebrow">${l}</span><span class="v num ${c}">${v}</span><span class="s">${s}</span></div>`).join('');
+
+  document.getElementById('cats').innerHTML = list.length ? list.map(g=>catBlock(g,max,total)).join('') : '<div class="empty">Nenhuma compra com esses filtros.</div>';
+  const payBlocks = [];
+  if(pays.length) payBlocks.push(catBlock({c:'Pagamentos desta fatura',items:pays,t:-pays.reduce((s,d)=>s+d.v,0),pay:true},0,0));
+  if(novem.length) payBlocks.push(catBlock({c:'Pagamento da fatura de novembro',items:novem,t:-novem.reduce((s,d)=>s+d.v,0),pay:true},0,0));
+  document.getElementById('pays').innerHTML = payBlocks.length ? payBlocks.join('') : '<div class="empty">Nenhum pagamento com esses filtros.</div>';
+  bind();
+}
+
+function catBlock(g,max,total){
+  const open = state.open.has(g.c) || (state.q.trim() && g.items.length);
+  const sub = g.pay ? 'pagos com saldo da conta' : (g.items.length+(g.items.length===1?' compra':' compras'));
+  const pct = (!g.pay && total) ? (g.t/total*100).toFixed(1).replace('.',',')+'% do total' : '';
+  const items = [...g.items].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+  return `<details data-cat="${esc(g.c)}" ${open?'open':''}>
+    <summary><span class="chev">▶</span>
+      <span class="cname">${esc(g.c)}<small>${sub}</small></span>
+      <span class="ctot num">${brl(g.t)}<small>${pct}</small></span>
+      ${max && !g.pay ? `<span class="cbar" style="grid-column:2/4"><i style="width:${(g.t/max*100).toFixed(1)}%"></i></span>` : ''}
+    </summary>
+    <div class="items">${items.map(itemRow).join('')}</div>
+  </details>`;
+}
+function itemRow(d){
+  const moved = overrides[d.id] && overrides[d.id]!==d.cat;
+  const cur = catOf(d);
+  return `<div class="it">
+    <span class="d num">${ddmm(d.date)}</span>
+    <div style="min-width:0"><b>${esc(d.note)}</b><code>${esc(d.desc)}</code></div>
+    <span class="val num ${d.v>0?'pos':''}">${d.v>0?'+':'−'}${brl(d.v)}</span>
+    <div class="meta"><span class="chip">${d.acc}</span>${d.parc?`<span class="chip w">${esc(d.parc)}</span>`:''}${d.flag&&!overrides[d.id]?'<span class="chip w">a confirmar</span>':''}${moved?'<span class="chip m">você mudou</span>':''}</div>
+    <select data-id="${d.id}" aria-label="Categoria" style="grid-column:2/4">${ALLCATS.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  </div>`;
+}
+function bind(){
+  document.querySelectorAll('details[data-cat]').forEach(el=>el.addEventListener('toggle',()=>{
+    const c=el.dataset.cat; el.open ? state.open.add(c) : state.open.delete(c);
+  }));
+  document.querySelectorAll('.it select').forEach(s=>s.onchange=()=>{
+    const id=+s.dataset.id, d=DATA.find(x=>x.id===id);
+    if(s.value===d.cat) delete overrides[id]; else overrides[id]=s.value;
+    state.open.add(s.value); save(); render();
+  });
+}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  state.acc=b.dataset.acc;
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.acc===state.acc));
+  render();
+});
+document.getElementById('q').oninput=e=>{state.q=e.target.value;render();};
+document.getElementById('reset').onclick=()=>{overrides={};save();render();};
+render();
+</script>
